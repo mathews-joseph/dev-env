@@ -1,0 +1,10 @@
+gui:
+  scrollPastBottom: false
+  showCommandLog: false
+  sidePanelWidth: 0.20
+  skipDiscardChangeWarning: true
+
+git:
+  paging:
+    colorArg: always
+    pager: delta --paging=never

@@ -1,0 +1,8 @@
+[user]
+	name = Mathews Joseph
+	email = matt13rox@gmail.com
+
+[core]
+	excludesFile = ~/.gitignore_global
+	editor = nvim
+	pager = "less -F -X"

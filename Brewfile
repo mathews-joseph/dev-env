@@ -1,0 +1,18 @@
+brew "btop"
+brew "fd"
+brew "fish"
+brew "fzf"
+brew "git-delta"
+brew "go@1.22", link: true
+brew "lazygit"
+brew "neocmakelsp"
+brew "neovim", args: ["HEAD"]
+brew "pkgconf"
+brew "pyenv"
+brew "ripgrep"
+brew "stow"
+brew "tmux"
+brew "tree"
+brew "yazi"
+cask "ghostty"
+cask "maccy"

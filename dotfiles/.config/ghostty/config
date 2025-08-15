@@ -1,0 +1,18 @@
+theme = rose-pine-moon
+
+font-size = 16
+font-thicken = true
+font-thicken-strength = 128
+
+window-padding-x = 16
+window-padding-y = 16
+
+shell-integration = none
+
+macos-titlebar-style = transparent
+macos-titlebar-proxy-icon = hidden
+title = " "
+
+window-save-state = always
+
+confirm-close-surface = false
