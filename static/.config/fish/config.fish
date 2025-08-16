@@ -55,6 +55,9 @@ set -gx LESS "-R -n --mouse"
 
 # [ Programming Languages & Tools ] {{{
 
+# User scripts and apps
+fish_add_path $HOME/bin
+
 # Go - managed by Homebrew
 if test -d $HOME/.go
     set -gx GOPATH $HOME/.go
@@ -62,8 +65,7 @@ if test -d $HOME/.go
 end
 
 # Pyenv - managed by Homebrew
-if test -d $HOME/.pyenv/bin
-    fish_add_path $HOME/.pyenv/bin
+if command -q pyenv
     pyenv init - fish | source
 end
 
