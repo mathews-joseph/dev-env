@@ -1,0 +1,1 @@
+scripts/02_stow_static_files.sh

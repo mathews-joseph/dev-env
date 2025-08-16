@@ -1,0 +1,3 @@
+[submodule "static/.tmux/plugins/tpm"]
+	path = static/.tmux/plugins/tpm
+	url = https://github.com/tmux-plugins/tpm

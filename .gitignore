@@ -1,2 +1,4 @@
 known_hosts
 known_hosts.old
+tmux-continuum/
+tmux-resurrect/

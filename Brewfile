@@ -3,11 +3,9 @@ brew "fd"
 brew "fish"
 brew "fzf"
 brew "git-delta"
-brew "go@1.22", link: true
+brew "go@1.24", link: true
 brew "lazygit"
-brew "neocmakelsp"
 brew "neovim", args: ["HEAD"]
-brew "pkgconf"
 brew "pyenv"
 brew "ripgrep"
 brew "stow"

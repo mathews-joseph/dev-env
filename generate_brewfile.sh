@@ -1,3 +1,1 @@
-#!/bin/sh
-
-brew bundle dump --no-vscode --force
+scripts/99_generate_brewfile.sh

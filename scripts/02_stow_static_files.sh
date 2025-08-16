@@ -6,4 +6,4 @@ stow \
     --restow \
     --verbose=1 \
     --target $HOME \
-    dotfiles
+    static
