@@ -21,6 +21,7 @@ vim.g.mapleader = vim.keycode("<Space>")
 vim.g.maplocalleader = vim.keycode("<Space>")
 
 -- [[ Colorscheme ]]
+require("rose-pine").setup({ styles = { transparency = true } })
 vim.cmd.colorscheme("rose-pine-moon")
 
 -- [[ Basics ]]
