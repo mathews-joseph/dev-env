@@ -1,4 +1,7 @@
+.DS_Store
+
 known_hosts
 known_hosts.old
-tmux-continuum/
-tmux-resurrect/
+
+static/.config/fish/
+!static/.config/fish/config.fish

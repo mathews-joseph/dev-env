@@ -6,15 +6,18 @@
 -- [ Plugins ] {{{
 
 local plugins = {
-  { src = "https://github.com/rose-pine/neovim.git", name = "rose-pine" },
-  { src = "https://github.com/neovim/nvim-lspconfig.git" },
+  { src = "https://github.com/rose-pine/neovim", name = "rose-pine" },
+  { src = "https://github.com/neovim/nvim-lspconfig" },
+  { src = "https://github.com/ibhagwan/fzf-lua" },
+  { src = "https://github.com/lewis6991/gitsigns.nvim" },
+  { src = "https://github.com/nvim-tree/nvim-tree.lua" },
 }
 
 vim.pack.add(plugins)
 
 -- }}}
 
--- [ Basic settings ] {{{
+-- [ Basics ] {{{
 
 -- [[ Leader key ]]
 vim.g.mapleader = vim.keycode("<Space>")
@@ -24,45 +27,62 @@ vim.g.maplocalleader = vim.keycode("<Space>")
 require("rose-pine").setup({ styles = { transparency = true } })
 vim.cmd.colorscheme("rose-pine-moon")
 
--- [[ Basics ]]
+-- [[ Miscellaneous ]]
 -- Set color column
-vim.opt.colorcolumn = { 72, 80, 120 }
--- Set completion options
-vim.opt.completeopt = { "fuzzy", "menuone", "noselect", "popup" }
--- Enable mouse
+vim.opt.colorcolumn = { 50, 72, 80, 120 }
+vim.opt.cursorline = true
+vim.opt.exrc = true  -- Any `.nvim.lua` found in the cwd will be run
+vim.opt.jumpoptions = "stack"
 vim.opt.mouse = "a"
--- Enable line numbers
 vim.opt.number = true
--- Minimum number of lines to keep above and below the cursor
 vim.opt.scrolloff = 5
--- Display signs in the line numbers column
 vim.opt.signcolumn = "yes"
--- Change default splits behaviour
-vim.opt.splitbelow = true
-vim.opt.splitright = true
--- Disable swap file
 vim.opt.swapfile = false
--- Enable truecolor
 vim.opt.termguicolors = true
--- Enable undo file. Saves by default to `:echo stdpath("state")`
-vim.opt.undofile = true
--- Ignore case when completing file and directory names
+vim.opt.undofile = true  -- Saves to `:echo stdpath("state")`
 vim.opt.wildignorecase = true
--- Enable soft wrap
+vim.opt.winborder = "single"
 vim.opt.wrap = true
+vim.diagnostic.config({ virtual_lines = { current_line = true } })
+vim.g.loaded_netrw = 1  -- Disable autoload portions of netrw
+vim.g.loaded_netrwPlugin = 1  -- Disable netrw plugin
+vim.g.markdown_folding = true
+vim.keymap.set("n", "<Leader>,", ":e $MYVIMRC<CR>", {})
+vim.keymap.set({ "n", "v", "x" }, "<Leader>y", '"*y', {})
+
+-- [[ Autocomplete ]]
+vim.opt.autocomplete = true
+-- Workaround bug where "o" and "t" can't be used together
+-- Ref: <http://github.com/neovim/neovim/issues/35470>
+vim.opt.complete = { ".", "w", "b", "u", "o" }
+vim.opt.completeopt = { "fuzzy", "menuone", "noselect", "popup" }
+
+-- [[ Folds ]]
+vim.opt.foldmethod = "indent"
+vim.opt.foldlevel = 99
 
 -- [[ Hidden characters ]]
--- Show hidden characters
-vim.opt.list = true
--- Set custom listchars
-vim.opt.listchars = { tab = "|_", trail = "·", eol = "↲", nbsp = "␣", extends = ">", precedes = "<" }
--- Indicate soft wrapped line
-vim.opt.showbreak = "↪"
+vim.opt.list = true  -- Show hidden characters
+vim.opt.listchars = {
+  tab = "|_",
+  lead = "·",
+  multispace = "·",
+  nbsp = "␣",
+  extends = ">",
+  precedes = "<",
+  trail = "·",
+  eol = "↲",
+}
+vim.opt.showbreak = "↪"  -- Indicate soft wrapped line
 
 -- [[ Search ]]
 vim.opt.hlsearch = false
 vim.opt.ignorecase = true
 vim.opt.smartcase = true
+
+-- [[ Splits ]]
+vim.opt.splitbelow = true
+vim.opt.splitright = true
 
 -- [[ Cmdline ]]
 vim.keymap.set("c", "<C-a>", "<Home>", {})
@@ -72,61 +92,56 @@ vim.keymap.set("c", "<M-f>", "<C-Right>", {})
 vim.keymap.set("c", "<C-b>", "<Left>", {})
 vim.keymap.set("c", "<C-f>", "<Right>", {})
 
--- [[ netrw ]]
-vim.g.netrw_winsize = 15
-vim.g.netrw_liststyle = 3
-vim.g.netrw_sort_sequence = ""
-vim.g.netrw_banner = 0
-
--- [[ Diagnostics ]]
-vim.diagnostic.config({ virtual_lines = { current_line = true } })
-
--- [[ Cursorline ]]
--- Enable cursorline in active window
-vim.api.nvim_create_autocmd({"WinEnter", "FocusGained"}, {
-  callback = function() vim.wo.cursorline = true end,
-})
--- Disable cursorline in inactive window
-vim.api.nvim_create_autocmd({"WinLeave", "FocusLost"}, {
-  callback = function() vim.wo.cursorline = false end,
-})
-
 -- }}}
 
 -- [ LSP ] {{{
 
 -- [[ Configure language servers ]]
-local servers = { "clangd", "gopls", "neocmake", "pylsp", "rust_analyzer", }
+local servers = { "clangd", "gopls", "neocmake", "ruff", "rust_analyzer", "ty" }
 for _, server in ipairs(servers) do
   vim.lsp.enable(server)
 end
 
--- [[ LSP key bindings ]]
--- Set LSP keybindings on `LspAttach` autocommand event.
--- Check `:h lsp-config` for more details and some of the defaults.
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(args)
-    local client = vim.lsp.get_client_by_id(args.data.client_id)
+-- }}}
 
-    -- Enable auto-completion if supported
-    if client:supports_method("textDocument/completion") then
-      -- Trigger auto-completion on every key press
-      local chars = {}
-      for i = 32, 126 do table.insert(chars, string.char(i)) end
-      client.server_capabilities.completionProvider.triggerCharacters = chars
+-- [ fzf ] {{{
 
-      -- Enable auto-completion
-      vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
-    end
+-- [ Setup fzf ]]
+local fzf = require("fzf-lua")
+fzf.setup({ winopts = { row = 1, col = 0, width = 1, height = 0.5 } })
 
-    -- Options for the key bindings
-    local opts = { buffer = args.buf }
-    -- Jump to the declaration
-    -- Mimics the default `gd` to goto local declaration
-    vim.keymap.set("n", "gd", vim.lsp.buf.declaration, opts)
-    -- Remap omni completion
-    vim.keymap.set("i", "<C-n>", "<C-x><C-o>", { silent = true })
+-- [ Key bindings ]
+vim.keymap.set("n", "<Leader>f", fzf.files, {})
+vim.keymap.set("n", "<Leader>b", fzf.buffers, {})
+vim.keymap.set("n", "<Leader>g", fzf.live_grep_native, {})
+
+-- }}}
+
+-- [ gitsigns ] {{{
+
+-- [[ Setup gitsigns ]]
+local gitsigns = require("gitsigns")
+gitsigns.setup({
+  current_line_blame = true,
+  on_attach = function(bufnr)
+    local opts = { buffer = bufnr }
+    -- Overrides the default ]c and [c mappings
+    vim.keymap.set("n", "[c", gitsigns.prev_hunk, opts)
+    vim.keymap.set("n", "]c", gitsigns.next_hunk, opts)
+    -- Other key bindings
+    vim.keymap.set("n", "<Leader>d", gitsigns.diffthis, opts)
   end,
 })
+
+-- }}}
+
+-- [ nvim-tree ] {{{
+
+-- [[ Setup nvim-tree ]]
+require("nvim-tree").setup({
+  view = { side = "right" },
+  update_focused_file = { enable = true },
+})
+vim.keymap.set("n", "<Leader>e", ":NvimTreeFindFileToggle<CR>", { silent = true })
 
 -- }}}

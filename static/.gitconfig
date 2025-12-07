@@ -3,6 +3,18 @@
 	email = matt13rox@gmail.com
 
 [core]
-	excludesFile = ~/.gitignore_global
 	editor = nvim
-	pager = "less -F -X"
+	excludesFile = ~/.gitignore_global
+	pager = delta  ; "less -F -X"
+
+[include]
+	path = ~/.config/delta/.gitconfig
+
+[ui]
+	color = always
+
+[diff]
+	algorithm = default
+
+[help]
+	autocorrect = prompt

@@ -1,0 +1,9 @@
+[interactive]
+	diffFilter = delta --color-only
+
+[delta]
+	syntax-theme = base16
+	side-by-side = true
+
+[merge]
+	conflictstyle = zdiff3

@@ -4,20 +4,8 @@
 
 set -g fish_greeting
 set -gx __fish_git_prompt_showdirtystate 1
+set -gx __fish_git_prompt_showuntrackedfiles 1
 set -gx __fish_git_prompt_showcolorhints 1
-
-# !!
-function last_history_item
-    echo $history[1]
-end
-abbr -a !! --position anywhere --function last_history_item
-
-# !$
-function last_history_arg
-    echo $history[1] | read -t -a args
-    echo args[-1]
-end
-abbr -a !\$ --position anywhere --function last_history_arg
 
 # }}}
 
@@ -49,24 +37,26 @@ set -gx PAGER "less"
 set -gx XDG_CONFIG_HOME $HOME/.config
 
 # Set flags for `less`
-set -gx LESS "-R -n --mouse"
+# -R: Allow raw control chars such as color codes to pass through.
+# -F: Quit if output fits on one screen.
+# -i: Ignore case unless pattern contains uppercase.
+# -n: Suppress line numbers.
+# -m: Show a more verbose long prompt.
+# --mouse: Enable mouse support.
+set -gx LESS "-R -F -i -n -m --mouse"
 
 # }}}
 
 # [ Programming Languages & Tools ] {{{
 
-# User scripts and apps
+# Add user apps to $PATH
 fish_add_path $HOME/bin
+fish_add_path $HOME/.local/bin
 
 # Go - managed by Homebrew
 if test -d $HOME/.go
     set -gx GOPATH $HOME/.go
     fish_add_path $GOPATH/bin
-end
-
-# Pyenv - managed by Homebrew
-if command -q pyenv
-    pyenv init - fish | source
 end
 
 # Rust - managed by rustup
@@ -90,10 +80,10 @@ end
 alias lg="lazygit"
 
 # ls
-alias ls="ls -G"
-alias la="ls -GAh"
-alias ll="ls -GAhl"
-alias lt="ls -GAhlrt"
+alias ls="ls --color=auto"
+alias la="ls -Ah"
+alias ll="ls -Ahl"
+alias lt="ls -Ahlrt"
 
 # nth
 function nth
@@ -101,7 +91,8 @@ function nth
 end
 
 # rg
-function rg
+alias rg="rg --color=always -C 2"
+function rgp
     env rg --json -C 2 $argv | delta
 end
 
